@@ -57,6 +57,30 @@ export type Community = {
   instance_id: InstanceId;
   visibility: CommunityVisibility;
   /**
+   * The current access policy.
+   */
+  access_policy: string;
+  /**
+   * Whether browsing requires a login.
+   */
+  require_login: boolean;
+  /**
+   * Whether the community can federate.
+   */
+  federated: boolean;
+  /**
+   * Whether the community appears in the site directory.
+   */
+  directory_visible: boolean;
+  /**
+   * Whether the community is excluded from aggregate feeds.
+   */
+  hide_from_aggregate_feeds: boolean;
+  /**
+   * The current joining policy.
+   */
+  join_policy: string;
+  /**
    * A shorter, one-line summary.
    */
   summary?: string;

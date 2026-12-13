@@ -8,4 +8,6 @@ export type CommunityVisibility =
   | "unlisted"
   | "local_only_public"
   | "local_only_private"
-  | "private";
+  | "private"
+  | "home_hidden_public"
+  | "home_hidden_followers";

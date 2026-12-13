@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 import { AdminListUsers } from "./types/AdminListUsers";
+import { AdminSameIp } from "./types/AdminSameIp";
 import { CommunityIdQuery } from "./types/CommunityIdQuery";
 import { DeleteImageParams } from "./types/DeleteImageParams";
 import { GetComment } from "./types/GetComment";
@@ -72,6 +73,7 @@ export interface ListTaglinesI extends ListTaglines {}
 export interface ListReportsI extends ListReports {}
 export interface DeleteImageParamsI extends DeleteImageParams {}
 export interface AdminListUsersI extends AdminListUsers {}
+export interface AdminSameIpI extends AdminSameIp {}
 export interface CommunityIdQueryI extends CommunityIdQuery {}
 export interface ListMultiCommunitiesI extends ListMultiCommunities {}
 export interface GetMultiCommunityI extends GetMultiCommunity {}

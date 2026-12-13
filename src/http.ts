@@ -9,11 +9,13 @@ import {
   Inject,
   UploadedFile,
   Delete,
+  Path,
   Security,
   Tags,
 } from "@tsoa/runtime";
 import {
   AdminListUsersI,
+  AdminSameIpI,
   CommunityIdQueryI,
   DeleteImageParamsI,
   GetCommentI,
@@ -72,6 +74,10 @@ import { CreateCommentReport } from "./types/CreateCommentReport";
 import { CreateCommunity } from "./types/CreateCommunity";
 import { CreateCommunityReport } from "./types/CreateCommunityReport";
 import { CreateCommunityTag } from "./types/CreateCommunityTag";
+import { CommunityInvitationActionResponse } from "./types/CommunityInvitationActionResponse";
+import { CommunityInvitationsResponse } from "./types/CommunityInvitationsResponse";
+import { InviteCommunityMember } from "./types/InviteCommunityMember";
+import { RespondCommunityInvitation } from "./types/RespondCommunityInvitation";
 import { EditCommunityTag } from "./types/EditCommunityTag";
 import { CreateCustomEmoji } from "./types/CreateCustomEmoji";
 import { CreateOAuthProvider } from "./types/CreateOAuthProvider";
@@ -183,6 +189,10 @@ import { CommunityIdQuery } from "./types/CommunityIdQuery";
 import { CreateMultiCommunity } from "./types/CreateMultiCommunity";
 import { EditMultiCommunity } from "./types/EditMultiCommunity";
 import { AdminListUsers } from "./types/AdminListUsers";
+import { AdminSameIp } from "./types/AdminSameIp";
+import { AdminSameIpResponse } from "./types/AdminSameIpResponse";
+import { AdminUserSecurityView } from "./types/AdminUserSecurityView";
+import { PersonId } from "./types/PersonId";
 import { CreateOrDeleteMultiCommunityEntry } from "./types/CreateOrDeleteMultiCommunityEntry";
 import { GetMultiCommunityResponse } from "./types/GetMultiCommunityResponse";
 import { FollowMultiCommunity } from "./types/FollowMultiCommunity";
@@ -838,6 +848,53 @@ export class LemmyHttp extends LemmyController {
       form,
       options,
     );
+  }
+
+  /**
+   * @summary Invite a local or remote account to a community.
+   */
+  @Security("bearerAuth")
+  @Post("/community/invitation")
+  @Tags("Community")
+  async inviteCommunityMember(
+    @Body() form: InviteCommunityMember,
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<
+      InviteCommunityMember,
+      CommunityInvitationActionResponse
+    >(HttpType.Post, "/community/invitation", form, options);
+  }
+
+  /**
+   * @summary List pending community invitations for the current account.
+   */
+  @Security("bearerAuth")
+  @Get("/community/invitation/list")
+  @Tags("Community")
+  async listCommunityInvitations(@Inject() options?: RequestOptions) {
+    return this.wrapper<object, CommunityInvitationsResponse>(
+      HttpType.Get,
+      "/community/invitation/list",
+      {},
+      options,
+    );
+  }
+
+  /**
+   * @summary Accept or decline a community invitation.
+   */
+  @Security("bearerAuth")
+  @Post("/community/invitation/respond")
+  @Tags("Community")
+  async respondCommunityInvitation(
+    @Body() form: RespondCommunityInvitation,
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<
+      RespondCommunityInvitation,
+      CommunityInvitationActionResponse
+    >(HttpType.Post, "/community/invitation/respond", form, options);
   }
 
   /**
@@ -1838,6 +1895,79 @@ export class LemmyHttp extends LemmyController {
     return this.wrapper<AdminListUsers, PagedResponse<LocalUserView>>(
       HttpType.Get,
       "/admin/users",
+      form,
+      options,
+    );
+  }
+
+  /**
+   * @summary Read the login security summary for a local account.
+   */
+  @Security("bearerAuth")
+  @Get("/admin/users/{person_id}/security")
+  @Tags("Admin")
+  async adminGetUserSecurity(
+    @Path() person_id: PersonId,
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<object, AdminUserSecurityView>(
+      HttpType.Get,
+      `/admin/users/${person_id}/security`,
+      {},
+      options,
+    );
+  }
+
+  /**
+   * @summary Revoke every login session for a local account.
+   */
+  @Security("bearerAuth")
+  @Post("/admin/users/{person_id}/logout")
+  @Tags("Admin")
+  async adminLogoutUser(
+    @Path() person_id: PersonId,
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<object, SuccessResponse>(
+      HttpType.Post,
+      `/admin/users/${person_id}/logout`,
+      {},
+      options,
+    );
+  }
+
+  /**
+   * @summary Disable TOTP for a local account.
+   */
+  @Security("bearerAuth")
+  @Post("/admin/users/{person_id}/disable_2fa")
+  @Tags("Admin")
+  async adminDisableUserTotp(
+    @Path() person_id: PersonId,
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<object, SuccessResponse>(
+      HttpType.Post,
+      `/admin/users/${person_id}/disable_2fa`,
+      {},
+      options,
+    );
+  }
+
+  /**
+   * @summary List other local accounts that signed in from the target's latest address.
+   */
+  @Security("bearerAuth")
+  @Get("/admin/users/{person_id}/same_ip")
+  @Tags("Admin")
+  async adminSameIp(
+    @Path() person_id: PersonId,
+    @Queries() form: AdminSameIpI = {},
+    @Inject() options?: RequestOptions,
+  ) {
+    return this.wrapper<AdminSameIp, AdminSameIpResponse>(
+      HttpType.Get,
+      `/admin/users/${person_id}/same_ip`,
       form,
       options,
     );

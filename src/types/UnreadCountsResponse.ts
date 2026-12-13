@@ -7,6 +7,7 @@
  */
 export type UnreadCountsResponse = {
   notification_count: number;
+  community_invitation_count: number;
   report_count?: number;
   pending_follow_count?: number;
   registration_application_count?: number;
